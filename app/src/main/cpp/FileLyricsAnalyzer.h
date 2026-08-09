@@ -3,7 +3,7 @@
 
 #include <vector>
 #include <string>
-#include "whisper.h"
+// #include "whisper.h"
 
 class FileLyricsAnalyzer {
 public:
@@ -12,7 +12,7 @@ public:
     static void release();
 
 private:
-    static struct whisper_context* s_whisper_ctx;
+    // static struct whisper_context* s_whisper_ctx;
 };
 
 #endif // FILE_LYRICS_ANALYZER_H
