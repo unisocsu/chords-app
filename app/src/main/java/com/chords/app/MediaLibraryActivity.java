@@ -63,31 +63,45 @@ public class MediaLibraryActivity extends AppCompatActivity {
     }
 
     private void loadDeviceAudioFiles() {
-        Uri uri = MediaStore.Audio.Media.EXTERNAL_CONTENT_URI;
-        String[] projection = {
-                MediaStore.Audio.Media._ID,
-                MediaStore.Audio.Media.TITLE,
-                MediaStore.Audio.Media.ARTIST
-        };
+        new Thread(() -> {
+            Uri uri = MediaStore.Audio.Media.EXTERNAL_CONTENT_URI;
+            String[] projection = {
+                    MediaStore.Audio.Media._ID,
+                    MediaStore.Audio.Media.TITLE,
+                    MediaStore.Audio.Media.ARTIST
+            };
 
-        Cursor cursor = getContentResolver().query(uri, projection, MediaStore.Audio.Media.IS_MUSIC + " != 0", null, null);
-        if (cursor != null) {
-            int idColumn = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media._ID);
-            int titleColumn = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.TITLE);
-            int artistColumn = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.ARTIST);
+            Cursor cursor = getContentResolver().query(uri, projection, MediaStore.Audio.Media.IS_MUSIC + " != 0", null, null);
+            
+            ArrayList<String> tempNames = new ArrayList<>();
+            ArrayList<Uri> tempUris = new ArrayList<>();
 
-            while (cursor.moveToNext()) {
-                long id = cursor.getLong(idColumn);
-                String title = cursor.getString(titleColumn);
-                String artist = cursor.getString(artistColumn);
+            if (cursor != null) {
+                int idColumn = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media._ID);
+                int titleColumn = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.TITLE);
+                int artistColumn = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.ARTIST);
 
-                Uri contentUri = ContentUris.withAppendedId(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, id);
-                songNamesList.add(title + " - " + (artist != null ? artist : "לא ידוע"));
-                songUrisList.add(contentUri);
+                while (cursor.moveToNext()) {
+                    long id = cursor.getLong(idColumn);
+                    String title = cursor.getString(titleColumn);
+                    String artist = cursor.getString(artistColumn);
+
+                    Uri contentUri = ContentUris.withAppendedId(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, id);
+                    tempNames.add(title + " - " + (artist != null ? artist : "לא ידוע"));
+                    tempUris.add(contentUri);
+                }
+                cursor.close();
             }
-            cursor.close();
-        } else {
-            Toast.makeText(this, "לא נמצאו קבצי שמע במכשיר", Toast.LENGTH_SHORT).show();
-        }
+
+            runOnUiThread(() -> {
+                songNamesList.addAll(tempNames);
+                songUrisList.addAll(tempUris);
+                adapter.notifyDataSetChanged();
+                
+                if (songNamesList.isEmpty()) {
+                    Toast.makeText(this, "לא נמצאו קבצי שמע במכשיר", Toast.LENGTH_SHORT).show();
+                }
+            });
+        }).start();
     }
 }
