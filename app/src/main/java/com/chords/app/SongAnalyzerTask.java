@@ -32,17 +32,16 @@ public class SongAnalyzerTask {
                     return;
                 }
 
-                // קריאת כל הבייטים מהקובץ (או המרה ל-PCM 16-bit מונו)
-                // לצורך הפשטות והבטחת התאמה למנוע, ניצור מאגר נתונים זמני
                 byte[] audioBytes = readBytesFromStream(inputStream);
                 short[] pcmData = convertBytesToShorts(audioBytes);
 
-                List<String> lyricsSegments = new ArrayList<>();
-                List<String> chordsSegments = new ArrayList<>();
+                // שימוש ב-StringBuilder לאיסוף התוצאות מכל המקטעים
+                StringBuilder allResults = new StringBuilder();
+                allResults.append("{\"segments\":[");
 
-                // חלוקת השיר למקטעים ושליחה למנוע ה-C++
                 int totalSamples = pcmData.length;
                 int offset = 0;
+                boolean first = true;
 
                 while (offset < totalSamples) {
                     int currentLength = Math.min(CHUNK_SIZE_SAMPLES, totalSamples - offset);
@@ -51,20 +50,23 @@ public class SongAnalyzerTask {
 
                     boolean isFinal = (offset + currentLength >= totalSamples);
 
-                    // קריאה לפונקציה ה-Native ב-C++
                     String chunkJsonResult = NativeAudioEngine.processAudioFileBuffer(chunk, currentLength, isFinal);
                     
-                    // כאן אפשר לאסוף את חלקי ה-JSON או למזג אותם
-                    // לצורך הדוגמה נניח שהפלט מחזיר את המקטע המעובד
+                    if (chunkJsonResult != null && !chunkJsonResult.equals("[]")) {
+                        if (!first) allResults.append(",");
+                        // מניחים שהתוצאה היא אובייקט JSON בודד או מערך שצריך לנקות
+                        allResults.append(chunkJsonResult);
+                        first = false;
+                    }
+
                     Log.d(TAG, "עובד מקטע בגודל: " + currentLength);
 
                     offset += currentLength;
                 }
+                allResults.append("]}");
 
-                // יצירת JSON סופי מאוחד (מילים + אקורדים)
-                String finalCombinedJson = "{\"lyrics\":[], \"chords\":[]}"; // בהמשך נאחד את כל המקטעים
+                String finalCombinedJson = allResults.toString();
 
-                // שמירה אוטומטית כחבילה במכשיר
                 String songId = "song_" + audioUri.getLastPathSegment();
                 SongDataPersistence.saveSongJsonToFile(context, songId, finalCombinedJson);
 
