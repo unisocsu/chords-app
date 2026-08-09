@@ -1,17 +1,13 @@
-#include "FileChordsAnalyzer.h"
+#include "RealtimeChordsAnalyzer.h"
 #include <sstream>
 
-std::string FileChordsAnalyzer::processChordChunk(const std::vector<short>& pcmChunk, double currentTimestampSeconds) {
-    if (pcmChunk.empty()) return "[]";
+std::string RealtimeChordsAnalyzer::processMicrophoneBuffer(const std::vector<short>& audioBuffer) {
+    if (audioBuffer.empty()) return "[]";
 
-    // כאן נבצע את חישוב ה-KissFFT על המקטע הנוכחי
-    // ונחליט איזה אקורד מנוגן ברגע הזה (למשל C)
-    std::string detectedChord = "C"; // דוגמה
-
+    // לוגיקה לניתוח בזמן אמת מהמיקרופון
+    std::string detectedChord = "C";
+    
     std::ostringstream jsonStream;
-    jsonStream << "[";
-    jsonStream << "{\"chord\":\"" << detectedChord << "\",\"time\":" << currentTimestampSeconds << "}";
-    jsonStream << "]";
-
+    jsonStream << "{\"chord\":\"" << detectedChord << "\"}";
     return jsonStream.str();
 }
