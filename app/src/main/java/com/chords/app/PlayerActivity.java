@@ -122,7 +122,20 @@ public class PlayerActivity extends AppCompatActivity {
             if (jsonContent != null) {
                 tvSongContent.setText(jsonContent);
             } else {
-                tvSongContent.setText("שגיאה: לא נמצאו נתונים שמורים לחבילה זו.");
+                tvSongContent.setText("נתונים לא נמצאו, מתחיל ניתוח שיר...");
+                if (audioUri != null) {
+                    SongAnalyzerTask.analyzeAudioUri(this, audioUri, (success, jsonResult) -> {
+                        runOnUiThread(() -> {
+                            if (success && jsonResult != null) {
+                                tvSongContent.setText(jsonResult);
+                            } else {
+                                tvSongContent.setText("שגיאה בניתוח השיר.");
+                            }
+                        });
+                    });
+                } else {
+                    tvSongContent.setText("שגיאה: לא נמצאו נתונים ולא ניתן לנתח (חסר Uri).");
+                }
             }
         }
     }
