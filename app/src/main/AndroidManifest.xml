@@ -26,6 +26,10 @@
             android:exported="false" />
 
         <activity
+            android:name=".WebSearchActivity"
+            android:exported="false" />
+
+        <activity
             android:name=".JamModeActivity"
             android:exported="false" />
 
