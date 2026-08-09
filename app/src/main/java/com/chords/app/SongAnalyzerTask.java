@@ -35,9 +35,15 @@ public class SongAnalyzerTask {
                 byte[] audioBytes = readBytesFromStream(inputStream);
                 short[] pcmData = convertBytesToShorts(audioBytes);
 
-                // שימוש ב-StringBuilder לאיסוף התוצאות מכל המקטעים
+                // יצירת JSON סופי מאוחד עם מטא-דאטה
                 StringBuilder allResults = new StringBuilder();
-                allResults.append("{\"segments\":[");
+                allResults.append("{");
+                allResults.append("\"title\":\"Unknown\","); // כאן אפשר להוסיף לוגיקה לחילוץ מטא-דאטה אמיתי
+                allResults.append("\"artist\":\"Unknown\",");
+                allResults.append("\"album\":\"Unknown\",");
+                allResults.append("\"coverArt\":\"\",");
+                allResults.append("\"notes\":\"\",");
+                allResults.append("\"segments\":[");
 
                 int totalSamples = pcmData.length;
                 int offset = 0;
@@ -54,7 +60,6 @@ public class SongAnalyzerTask {
                     
                     if (chunkJsonResult != null && !chunkJsonResult.equals("[]")) {
                         if (!first) allResults.append(",");
-                        // מניחים שהתוצאה היא אובייקט JSON בודד או מערך שצריך לנקות
                         allResults.append(chunkJsonResult);
                         first = false;
                     }
